@@ -82,7 +82,7 @@ end
 # A subclass whose class method `name` says `User`: still another class,
 # refused (the check compares the classes, not their names).
 class Impostor < User
-  def self.name -> String = "User"
+  override def self.name -> String = "User"
 end
 
 class ModelTest < Test::Case

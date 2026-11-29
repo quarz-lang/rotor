@@ -548,12 +548,12 @@ data Changeset[M <: Model](data: M, changes: Hash[Symbol, Value?], errors: Array
 
   # `#<Rotor::Changeset User changes: {...} errors: [...] valid: false>`,
   # a field declared `redact: true` hidden.
-  def inspect -> String
+  override def inspect -> String
     "#<Rotor::Changeset #{data.class.name} action: #{action.inspect}, changes: #{shown(changes)}, errors: #{errors.map { |e| "#{e.field} #{e.text}" }.inspect}, valid: #{valid?}>"
   end
 
   # As [inspect].
-  def to_s -> String = inspect
+  override def to_s -> String = inspect
 
   private def shown(values: Hash[Symbol, Value?]) -> String
     hidden = data.table_info.columns.select { |c| c.redact }.map { |c| c.name }

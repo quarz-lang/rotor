@@ -347,16 +347,16 @@ abstract class Migration
       raise ArgumentError.new("#{self.name} defines neither `change` nor `up` and `down`")
     end
     doc "The migration's version: #{v}."
-    def_class_method(:migration_version) { v }
+    def_class_method(:migration_version, override: true) { v }
     if has_change
       c = method_ref[() -> Void](:change)
-      def_method(:forward, visibility: :protected) { c.bind(self).call }
+      def_method(:forward, visibility: :protected, override: true) { c.bind(self).call }
     else
       u = method_ref[() -> Void](:up)
       d = method_ref[() -> Void](:down)
-      def_method(:forward, visibility: :protected) { u.bind(self).call }
-      def_method(:backward, visibility: :protected) { d.bind(self).call }
-      def_method(:explicit_down?, visibility: :protected) { true }
+      def_method(:forward, visibility: :protected, override: true) { u.bind(self).call }
+      def_method(:backward, visibility: :protected, override: true) { d.bind(self).call }
+      def_method(:explicit_down?, visibility: :protected, override: true) { true }
     end
   end
 
@@ -364,7 +364,7 @@ abstract class Migration
   # concurrently: true`, which PostgreSQL refuses in one): its version
   # is recorded after it succeeds, and a failure leaves what it did.
   static def self.disable_transaction! -> Void
-    def_class_method(:transaction?) { false }
+    def_class_method(:transaction?, override: true) { false }
   end
 
   # The migrator's repository, in the migration's transaction: for data

@@ -8,25 +8,25 @@ data Checkpoint(attrs: Hash[Symbol, Value?], changed: Array[Symbol], loaded: Arr
   # Equal by what a model is made of, as before `docs` (rotor#116): the
   # decoded documents handed over are a cache of `attrs`' documents, not
   # part of the value.
-  def ==(other: Object) -> Bool
+  override def ==(other: Object) -> Bool
     case other
     in Checkpoint => o then attrs == o.attrs && changed == o.changed && loaded == o.loaded && assocs == o.assocs
     else false
     end
   end
 
-  def hash -> Int = [attrs, changed, loaded, assocs].hash
+  override def hash -> Int = [attrs, changed, loaded, assocs].hash
 
   # The checkpoint as text, a redacted column's value hidden as in the
   # model's `inspect` (the decoded documents are a cache of `attrs`:
   # their columns only are named).
-  def inspect -> String
+  override def inspect -> String
     shown = attrs.map { |k, v| "#{k}: #{show_attr(hidden, k, v)}" }.join(", ")
     "#<Rotor::Checkpoint attrs: {#{shown}}, changed: #{changed.inspect}, loaded: #{loaded.inspect}, " \
       "assocs: #{assocs.inspect}, docs: #{docs.keys.inspect}>"
   end
 
-  def to_s -> String = inspect
+  override def to_s -> String = inspect
 end
 
 # A column's value as a model's `inspect` shows it: `**redacted**` for a
@@ -166,29 +166,29 @@ class Model
     # when the program is compiled, as for the default table name.)
     owner = type
     owner_name = self.name
-    def_class_method(:table_name) { Model.own_table!(self, owner, owner_name); table }
+    def_class_method(:table_name, override: true) { Model.own_table!(self, owner, owner_name); table }
     doc "The columns of `#{table}`, in order."
-    def_class_method(:columns) { Model.own_table!(self, owner, owner_name); cols }
+    def_class_method(:columns, override: true) { Model.own_table!(self, owner, owner_name); cols }
     if keys.size > 1
       doc "Raises [ArgumentError]: the primary key is composite ([primary_keys])."
-      def_class_method(:primary_key) do -> Symbol?
+      def_class_method(:primary_key, override: true) do -> Symbol?
         Model.own_table!(self, owner, owner_name)
         raise ArgumentError.new("#{owner_name} has a composite primary key (#{keys.join(", ")}): see `primary_keys`")
       end
     else
       doc "The primary key's column, or nil for none."
-      def_class_method(:primary_key) { Model.own_table!(self, owner, owner_name); key }
+      def_class_method(:primary_key, override: true) { Model.own_table!(self, owner, owner_name); key }
     end
     doc "The primary key's columns, in order: none, one, or several for a composite key."
-    def_class_method(:primary_keys) { Model.own_table!(self, owner, owner_name); keys }
+    def_class_method(:primary_keys, override: true) { Model.own_table!(self, owner, owner_name); keys }
     doc "The associations, in order."
-    def_class_method(:associations) { Model.own_table!(self, owner, owner_name); assocs }
+    def_class_method(:associations, override: true) { Model.own_table!(self, owner, owner_name); assocs }
     stamps = decl.timestamp_columns
     info = TableInfo.new(table, cols, keys, stamps[0], stamps[1], assocs, space)
     doc "The table's name, columns and primary key."
-    def_class_method(:table_info) { Model.own_table!(self, owner, owner_name); info }
+    def_class_method(:table_info, override: true) { Model.own_table!(self, owner, owner_name); info }
     doc "The table's name, columns and primary key, as the class's [table_info]."
-    def_method(:table_info) { Model.own_table!(self.class, owner, owner_name); info }
+    def_method(:table_info, override: true) { Model.own_table!(self.class, owner, owner_name); info }
     keywords = cols.map { |c| Model.keyword(c) }
     doc "A copy with the columns given changed (each an optional keyword), which remembers them as changed."
     def_method(:with, keywords: keywords) do |given| -> Self
@@ -463,12 +463,12 @@ class Model
 
   # `#<User id: 1, name: "Ann", password: **redacted**>`: a column
   # declared `redact: true` hidden.
-  def inspect -> String
+  override def inspect -> String
     hidden = table_info.columns.select { |c| c.redact }.map { |c| c.name }
     "#<#{self.class.name} #{@attrs.map { |k, v| "#{k}: #{show_attr(hidden, k, v)}" }.join(", ")}>"
   end
 
-  def to_s -> String = inspect
+  override def to_s -> String = inspect
 
 
   private def read_attr(name: Symbol) -> Object?

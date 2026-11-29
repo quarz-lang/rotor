@@ -264,9 +264,9 @@ class Statement
     Statement.render(@pieces + tail)
   end
 
-  def inspect -> String = "#<Rotor::Statement #{to_sql[0]}>"
+  override def inspect -> String = "#<Rotor::Statement #{to_sql[0]}>"
 
-  def to_s -> String = inspect
+  override def to_s -> String = inspect
 
   # The text of `pieces`, its parameters numbered in order, and their
   # values.
@@ -340,7 +340,7 @@ class Changes[T] < Statement
   # The statement, returning the given columns of the rows it changes
   # (all of them when none are named): [Rotor::Repo#all] gives those
   # rows.
-  def returning(*names: Symbol) -> Changes[T] = Changes[T].new(table, statement_pieces, returned_names(names), @rows)
+  override def returning(*names: Symbol) -> Changes[T] = Changes[T].new(table, statement_pieces, returned_names(names), @rows)
 
   # :nodoc:
   # The rows given back, as `T`s.

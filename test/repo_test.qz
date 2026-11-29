@@ -178,7 +178,7 @@ class Recorder < Rotor::Adapter
     r
   end
 
-  def in_transaction? -> Bool = @inner.in_transaction?
+  override def in_transaction? -> Bool = @inner.in_transaction?
 end
 
 # Against a real server (PG::Testing): the repository's statements.
@@ -219,7 +219,7 @@ class RepoTest < Test::Case
                         CONSTRAINT keyed_int_text UNIQUE (k_int, k_text))
   SQL
 
-  def self.startup
+  override def self.startup
     server = PG::Testing.start_or_reason
     if server.is_a?(PG::Testing::Server)
       c = PG.connect(server.url)
@@ -232,7 +232,7 @@ class RepoTest < Test::Case
     SERVER.set(server)
   end
 
-  def self.shutdown
+  override def self.shutdown
     case SERVER.get
     in PG::Testing::Server => s then s.stop
     else nil

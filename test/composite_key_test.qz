@@ -126,7 +126,7 @@ class CompositeKeyTest < Test::Case
   SERVER = Atom[PG::Testing::Server | String].new("not started")
   T = Time.at(1_700_000_000).utc
 
-  def self.startup
+  override def self.startup
     server = PG::Testing.start_or_reason
     if server.is_a?(PG::Testing::Server)
       c = PG.connect(server.url)
@@ -143,7 +143,7 @@ class CompositeKeyTest < Test::Case
     SERVER.set(server)
   end
 
-  def self.shutdown
+  override def self.shutdown
     case SERVER.get
     in PG::Testing::Server => s then s.stop
     else nil
