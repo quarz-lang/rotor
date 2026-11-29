@@ -276,6 +276,10 @@ end
 
 # Against a real server.
 class DocumentColumnTest < Test::Case
+  # Its tests share one cluster's tables: they run one at a time under
+  # `quarz test --parallel` (rotor#149).
+  override def self.serial? -> Bool = true
+
   SERVER = Atom[PG::Testing::Server | String].new("not started")
 
   override def self.startup

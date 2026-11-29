@@ -72,6 +72,10 @@ end
 # Against a real server: every statement reaches the schema's tables,
 # never the search path's table of the same name.
 class SchemaNameTest < Test::Case
+  # Its tests share one cluster's tables: they run one at a time under
+  # `quarz test --parallel` (rotor#149).
+  override def self.serial? -> Bool = true
+
   SERVER = Atom[PG::Testing::Server | String].new("not started")
 
   # (Dropped first: PG_TEST_URL's server outlives a run.)
