@@ -735,9 +735,9 @@ class Query[T]
   # The SQL statement and its parameters.
   def to_sql -> [String, Array[Object?]] = Statement.render(pieces)
 
-  def inspect -> String = "#<Rotor::Query #{to_sql[0]}>"
+  override def inspect -> String = "#<Rotor::Query #{to_sql[0]}>"
 
-  def to_s -> String = inspect
+  override def to_s -> String = inspect
 
   # The statement's pieces.
   def pieces -> Array[Piece]

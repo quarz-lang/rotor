@@ -166,14 +166,14 @@ module Adapters
       PGRows.new(result)
     end
 
-    def in_transaction? -> Bool
+    override def in_transaction? -> Bool
       c = @conn
       !c.nil? && c.transaction_status != :idle
     end
 
-    def pooled? -> Bool = !@pool.nil?
+    override def pooled? -> Bool = !@pool.nil?
 
-    def hold(&: (Adapter) -> Object?) -> Object?
+    override def hold(&: (Adapter) -> Object?) -> Object?
       if @conn
         yield self
       else

@@ -61,7 +61,7 @@ class HasMany[T <: Model]
   def empty? -> Bool = models!.empty?
 
   # The models, in an array (preloaded).
-  def to_a -> Array[T] = models!.map { |m| @target.rebuild(m) }
+  override def to_a -> Array[T] = models!.map { |m| @target.rebuild(m) }
 
   # The association as a query: the target's rows whose foreign key is
   # this model's key, to refine (`posts.query.where { published }`) and
@@ -83,7 +83,7 @@ class HasMany[T <: Model]
     @target.query.where_key(@foreign_key, key)
   end
 
-  def inspect -> String
+  override def inspect -> String
     if m = @models
       "#<Rotor::HasMany #{@owner}##{@name}: #{m.size} #{@target.name}>"
     else
@@ -91,7 +91,7 @@ class HasMany[T <: Model]
     end
   end
 
-  def to_s -> String = inspect
+  override def to_s -> String = inspect
 
   # Raises unless [target] has the column `fk` (an association's key,
   # checked when a query or a preload uses it: the target's `table` may
