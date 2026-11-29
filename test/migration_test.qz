@@ -379,6 +379,10 @@ class SPostModel < Rotor::Model
 end
 
 class MigratorTest < Test::Case
+  # Its tests share one cluster's tables: they run one at a time under
+  # `quarz test --parallel` (rotor#149).
+  override def self.serial? -> Bool = true
+
   SERVER = Atom[PG::Testing::Server | String].new("not started")
   TABLES = "widgets, gadgets, broken_half, late, s_posts, s_users, schema_migrations, other_migrations"
 

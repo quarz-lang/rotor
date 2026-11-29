@@ -27,6 +27,10 @@ CLEAR_RACKS = Rack.where { !open }.delete
 def among_racing(ids: Array[Int]) -> Rotor::Query[Rack] = Rack.where { ids.include?(id) }
 
 class CacheTest < Test::Case
+  # Its tests count `Rotor::Cache.translations`, which the others change:
+  # they run one at a time under `quarz test --parallel` (rotor#149).
+  override def self.serial? -> Bool = true
+
   S = "SELECT \"id\", \"label\", \"owner_id\", \"width\", \"open\" FROM \"racks\""
 
   def check[T](q: Rotor::Query[T], text: String, params: Array[Object?]) -> Void
