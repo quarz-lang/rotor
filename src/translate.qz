@@ -322,7 +322,7 @@ class Translator
   # SQL CASE or COALESCE of them is an error in PostgreSQL. [Int]s and
   # [Float]s meet in double precision; nil and what the translator does
   # not know the class of ([Object]) meet anything.
-  def one_type(e: Meta::Expr) -> Void
+  def one_type(e: Meta::Expr)
     ks = classes(e).reject { |k| k == Nil }
     return if ks.size < 2 || ks.include?(Object) || ks.all? { |k| k == Int || k == Float }
     what = ks.include?(Bool) ? "a `Bool` or another value" : ks.map { |k| Translator.a(k) }.join(" or ")
@@ -330,7 +330,7 @@ class Translator
   end
 
   # [one_type] of `e` as a value (an order key), and [orderable].
-  def valued_check(e: Meta::Expr) -> Void
+  def valued_check(e: Meta::Expr)
     valued(true) { one_type(e) }
     orderable(e)
   end
@@ -338,7 +338,7 @@ class Translator
   # Refuses `e` as an order key when it may be a document: a
   # [JSON::Value] has no order in Quarz (`jsonb`'s would be the
   # server's own).
-  def orderable(e: Meta::Expr) -> Void
+  def orderable(e: Meta::Expr)
     if valued(true) { classes(e) }.include?(JSON::Value)
       untranslatable("an order by a `JSON::Value`", Translator.line_of(e))
     end

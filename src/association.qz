@@ -50,7 +50,7 @@ class HasMany[T <: Model]
 
   # Calls the block with each model; raises [Rotor::NotLoadedError] when
   # they were not preloaded.
-  def each(&: (T) -> Void) -> Void
+  def each(&: (T) -> Void)
     models!.each { |m| yield @target.rebuild(m) }
   end
 
@@ -96,7 +96,7 @@ class HasMany[T <: Model]
   # Raises unless [target] has the column `fk` (an association's key,
   # checked when a query or a preload uses it: the target's `table` may
   # run after the association's).
-  def self.foreign_key!(target: Type[Model], fk: Symbol, owner: String, name: Symbol) -> Void
+  def self.foreign_key!(target: Type[Model], fk: Symbol, owner: String, name: Symbol)
     return if target.find_column(fk)
     raise SchemaError.new("#{owner}##{name}: #{target.name} has no column `#{fk}`")
   end

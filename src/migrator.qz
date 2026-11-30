@@ -219,7 +219,7 @@ class Migrator
     r.query("SELECT version FROM #{Dialect.quote(@table)} ORDER BY version") { |row| row.int(0) }
   end
 
-  private def run_one(r: Repo, m: Type[Migration], direction: Symbol) -> Void
+  private def run_one(r: Repo, m: Type[Migration], direction: Symbol)
     v = m.migration_version
     up = direction == :up
     say("== #{v} #{m.name}: #{up ? "migrating" : "reverting"}")
@@ -247,7 +247,7 @@ class Migrator
     say("== #{v} #{m.name}: #{up ? "migrated" : "reverted"} (#{(took * 100).round / 100.0}s)")
   end
 
-  private def say(line: String) -> Void
+  private def say(line: String)
     if l = @log
       l.call(line)
     end

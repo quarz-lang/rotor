@@ -161,7 +161,7 @@ class CompositeKeyTest < Test::Case
     end
   end
 
-  def with_repo(&: (Rotor::Repo) -> Void) -> Void
+  def with_repo(&: (Rotor::Repo) -> Void)
     c = PG.connect(url)
     begin
       c.exec("TRUNCATE c_readings, c_notes, c_switches, c_flags, c_lamps, c_vaults")

@@ -109,14 +109,13 @@ module Preloads
 
   # :nodoc:
   # Appends `row` to the group of `k`.
-  private def self.add[T](groups: Hash::Builder[Value, Array::Builder[T]], k: Value, row: T) -> Void
+  private def self.add[T](groups: Hash::Builder[Value, Array::Builder[T]], k: Value, row: T)
     bucket = groups[k]?
     if bucket
       bucket << row
     else
       groups[k] = Array::Builder[T].new.push(row)
     end
-    nil
   end
 
   # :nodoc:

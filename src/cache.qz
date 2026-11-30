@@ -46,7 +46,7 @@ class Guards
     @seen = Hash::Builder[Guard, Bool].new
   end
 
-  def add(g: Guard) -> Void
+  def add(g: Guard)
     return if @seen.key?(g)
     @seen[g] = true
     @list << g

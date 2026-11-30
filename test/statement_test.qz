@@ -17,7 +17,7 @@ class Log < Rotor::Model
 end
 
 class StatementTest < Test::Case
-  def check(s: Rotor::Statement, text: String, params: Array[Object?]) -> Void
+  def check(s: Rotor::Statement, text: String, params: Array[Object?])
     assert_equal([text, params], s.to_sql)
   end
 

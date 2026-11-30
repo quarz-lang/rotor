@@ -474,7 +474,7 @@ class Insert[M <: Model] < Changes[M]
     Insert[M].new(@models, @action, [Piece::Text.new(" WHERE ").as(Piece)] + Statement.conflict_columns(t, s.pieces), true, @update, @keys)
   end
 
-  private def conflicting! -> Void
+  private def conflicting!
     raise ArgumentError.new("`on_conflict` of an insert that already says what to do on a conflict") if @conflict
   end
 end
