@@ -138,7 +138,7 @@ class Model
   # name alone, as are the names derived from it (a changeset's
   # constraint names, [Rotor::Schema.create]'s indexes), as PostgreSQL
   # names indexes and constraints without the schema.
-  static def self.table(name: String? = nil, *, schema: String? = nil, &block: Schema.() -> Void) -> Void
+  static def self.table(name: String? = nil, *, schema: String? = nil, &block: Schema.() -> Void)
     space = schema
     Columns.ident(space) if space
     # (`table` generates `with`, keywords only, giving the model: an
@@ -484,7 +484,7 @@ class Model
     @attrs[name]?
   end
 
-  private def loaded!(name: Symbol) -> Void
+  private def loaded!(name: Symbol)
     if (l = @loaded) && !l.include?(name)
       raise NotLoadedError.new("#{self.class.name}##{name} was not loaded: the query fetched #{l.map { |n| n.to_s }.join(", ")}")
     end
@@ -495,7 +495,7 @@ class Model
       raise ArgumentError.new("#{self.class.name} has no column `#{name}`")
   end
 
-  private def check_value(c: Column, v: Object?) -> Void
+  private def check_value(c: Column, v: Object?)
     if v.nil?
       return if c.null
       raise ArgumentError.new("#{self.class.name}##{c.name} cannot be nil")
@@ -592,7 +592,7 @@ class Model
   # Raises `JSON::DecodeError` unless `d`, the value of column `c`, is
   # nil or a document of the column's type's shape (a document column;
   # nothing for another), naming the table, the column and where.
-  def check_document(c: Column, d: Value?) -> Void
+  def check_document(c: Column, d: Value?)
     return if c.document.nil?
     return unless d.is_a?(JSON::Value)
     begin
@@ -625,7 +625,7 @@ class Model
   # [equal?], which no class can redefine, as [==] can be): a subclass
   # that inherits a table is refused at its first use (the members
   # `with` among them are its parent's).
-  def self.own_table!(klass: Class, owner: Class, owner_name: String) -> Void
+  def self.own_table!(klass: Class, owner: Class, owner_name: String)
     return if klass.equal?(owner)
     raise SchemaError.new("#{klass.name} has no table: it inherits #{owner_name}'s; a model declares its own; single-table inheritance is not provided")
   end
@@ -637,7 +637,7 @@ class Model
   # The getter of association `a` of `target`, typed by it: a
   # `Rotor::HasMany[T]`, or the `T?` a `belongs_to` names. `key` is this
   # model's primary key.
-  private static def self.association[T <: Model](target: Type[T], a: Association, key: Symbol?) -> Void
+  private static def self.association[T <: Model](target: Type[T], a: Association, key: Symbol?)
     n = a.name
     fk = a.foreign_key
     if (j = a.through) && a.kind == :has_many
@@ -686,7 +686,7 @@ class Model
   end
 
   # The getter of column `c`, typed by its type.
-  private static def self.accessors(c: Column) -> Void
+  private static def self.accessors(c: Column)
     n = c.name
     t = c.type
     if t == Int

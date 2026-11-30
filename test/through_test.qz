@@ -67,7 +67,7 @@ class Follow < Rotor::Model
 end
 
 class ThroughTest < Test::Case
-  def check[T](q: Rotor::Query[T], text: String, params: Array[Object?]) -> Void
+  def check[T](q: Rotor::Query[T], text: String, params: Array[Object?])
     assert_equal([text, params], q.to_sql)
   end
 

@@ -55,35 +55,35 @@ class Schema
   def timestamp_columns -> [Symbol?, Symbol?] = [@created_at, @updated_at]
 
   # An [Int] column (`bigint`).
-  def column(name: Symbol, type: Type[Int], *, null: Bool = false, default: Int? = nil, primary: Bool = false, redact: Bool = false) -> Void
+  def column(name: Symbol, type: Type[Int], *, null: Bool = false, default: Int? = nil, primary: Bool = false, redact: Bool = false)
     add(name, "bigint", Int, null, default, primary, redact)
   end
 
   # A [Float] column (`double precision`).
-  def column(name: Symbol, type: Type[Float], *, null: Bool = false, default: Float? = nil, primary: Bool = false, redact: Bool = false) -> Void
+  def column(name: Symbol, type: Type[Float], *, null: Bool = false, default: Float? = nil, primary: Bool = false, redact: Bool = false)
     add(name, "double precision", Float, null, default, primary, redact)
   end
 
   # A [String] column (`text`).
-  def column(name: Symbol, type: Type[String], *, null: Bool = false, default: String? = nil, primary: Bool = false, redact: Bool = false) -> Void
+  def column(name: Symbol, type: Type[String], *, null: Bool = false, default: String? = nil, primary: Bool = false, redact: Bool = false)
     add(name, "text", String, null, default, primary, redact)
   end
 
   # A [Bool] column (`boolean`).
-  def column(name: Symbol, type: Type[Bool], *, null: Bool = false, default: Bool? = nil, primary: Bool = false, redact: Bool = false) -> Void
+  def column(name: Symbol, type: Type[Bool], *, null: Bool = false, default: Bool? = nil, primary: Bool = false, redact: Bool = false)
     add(name, "boolean", Bool, null, default, primary, redact)
   end
 
   # A [Time] column (`timestamptz`). It takes no default: a time is not
   # a value the compiler can bake into the program.
-  def column(name: Symbol, type: Type[Time], *, null: Bool = false, primary: Bool = false, redact: Bool = false) -> Void
+  def column(name: Symbol, type: Type[Time], *, null: Bool = false, primary: Bool = false, redact: Bool = false)
     add(name, "timestamptz", Time, null, nil, primary, redact)
   end
 
   # A [Date] column (`date`), a calendar date; without a default, as a
   # [Time] column (a [String] column stays valid for a `date` of a table
   # rotor did not create).
-  def column(name: Symbol, type: Type[Date], *, null: Bool = false, primary: Bool = false, redact: Bool = false) -> Void
+  def column(name: Symbol, type: Type[Date], *, null: Bool = false, primary: Bool = false, redact: Bool = false)
     add(name, "date", Date, null, nil, primary, redact)
   end
 
@@ -91,7 +91,7 @@ class Schema
   # both are given, which the server then rounds a value to on
   # assignment), exact; without a default (a [Float] column stays valid
   # for a `numeric` of a table rotor did not create).
-  def column(name: Symbol, type: Type[Decimal], *, null: Bool = false, primary: Bool = false, redact: Bool = false, precision: Int? = nil, scale: Int? = nil) -> Void
+  def column(name: Symbol, type: Type[Decimal], *, null: Bool = false, primary: Bool = false, redact: Bool = false, precision: Int? = nil, scale: Int? = nil)
     sql = if (p = precision) && (s = scale)
             raise ArgumentError.new("#{@model}'s column `#{name}`: numeric(#{p}, #{s}) needs 1 <= precision <= 1000 and 0 <= scale <= precision") unless p >= 1 && p <= 1000 && s >= 0 && s <= p
             "numeric(#{p}, #{s})"
@@ -104,7 +104,7 @@ class Schema
   end
 
   # A [Bytes] column (`bytea`).
-  def column(name: Symbol, type: Type[Bytes], *, null: Bool = false, default: Bytes? = nil, primary: Bool = false, redact: Bool = false) -> Void
+  def column(name: Symbol, type: Type[Bytes], *, null: Bool = false, default: Bytes? = nil, primary: Bool = false, redact: Bool = false)
     add(name, "bytea", Bytes, null, default, primary, redact)
   end
 
@@ -116,7 +116,7 @@ class Schema
   # [Int], an exact [Integer] or a [Float], while `jsonb` keeps any
   # decimal exactly: a fraction read and written back may change (a
   # column that needs the exact text is declared [String]).
-  def column(name: Symbol, type: Type[JSON::Value], *, null: Bool = false, redact: Bool = false) -> Void
+  def column(name: Symbol, type: Type[JSON::Value], *, null: Bool = false, redact: Bool = false)
     add(name, "jsonb", JSON::Value, null, nil, false, redact)
   end
 
@@ -136,7 +136,7 @@ class Schema
   # table, the column and where; a field with a default takes it for a
   # missing key. `json: true` is what says it (`false` is refused): a
   # mistyped scalar type is not silently a document.
-  static def column[T <: Shareable](name: Symbol, type: Type[T], *, json: Bool, null: Bool = false, redact: Bool = false) -> Void
+  static def column[T <: Shareable](name: Symbol, type: Type[T], *, json: Bool, null: Bool = false, redact: Bool = false)
     raise ArgumentError.new("#{@model}'s column `#{name}`: `json: false` declares nothing; leave it out for a scalar column") unless json
     t = type.as(Type[Object])
     if t == Array || t == Hash || t == Set
@@ -198,23 +198,23 @@ class Schema
   # An array column of [String]s (`text[]`), its elements never NULL: a
   # NULL element read raises [ArgumentError] (declare `Array[String?]`
   # for one that may hold them).
-  def column(name: Symbol, type: Type[Array[String]], *, null: Bool = false, redact: Bool = false) -> Void
+  def column(name: Symbol, type: Type[Array[String]], *, null: Bool = false, redact: Bool = false)
     add(name, "text[]", Array, null, nil, false, redact, String, false)
   end
 
   # An array column of [String]s that may be nil (`text[]`).
-  def column(name: Symbol, type: Type[Array[String?]], *, null: Bool = false, redact: Bool = false) -> Void
+  def column(name: Symbol, type: Type[Array[String?]], *, null: Bool = false, redact: Bool = false)
     add(name, "text[]", Array, null, nil, false, redact, String, true)
   end
 
   # An array column of [Int]s (`bigint[]`), its elements never NULL, as
   # `Array[String]`'s.
-  def column(name: Symbol, type: Type[Array[Int]], *, null: Bool = false, redact: Bool = false) -> Void
+  def column(name: Symbol, type: Type[Array[Int]], *, null: Bool = false, redact: Bool = false)
     add(name, "bigint[]", Array, null, nil, false, redact, Int, false)
   end
 
   # An array column of [Int]s that may be nil (`bigint[]`).
-  def column(name: Symbol, type: Type[Array[Int?]], *, null: Bool = false, redact: Bool = false) -> Void
+  def column(name: Symbol, type: Type[Array[Int?]], *, null: Bool = false, redact: Bool = false)
     add(name, "bigint[]", Array, null, nil, false, redact, Int, true)
   end
 
@@ -222,7 +222,7 @@ class Schema
   # are not NULL, which a repository sets when it inserts and updates
   # the model. Either is renamed by giving its name, or left out with
   # `false`.
-  def timestamps(*, created_at: Symbol | Bool = :created_at, updated_at: Symbol | Bool = :updated_at) -> Void
+  def timestamps(*, created_at: Symbol | Bool = :created_at, updated_at: Symbol | Bool = :updated_at)
     [created_at, updated_at].each do |c|
       case c
       in Symbol then add(c, "timestamptz", Time, false, nil, false)
@@ -237,7 +237,7 @@ class Schema
   # `foreign_key:`) holds the target's key. The association's name is
   # the target's in snake_case (`belongs_to Account`: `account`, and
   # the column `account_id`), or `name:`.
-  def belongs_to[T <: Model](target: Type[T], *, name: Symbol? = nil, foreign_key: Symbol? = nil, null: Bool = false) -> Void
+  def belongs_to[T <: Model](target: Type[T], *, name: Symbol? = nil, foreign_key: Symbol? = nil, null: Bool = false)
     n = name || Inflector.underscore(target.name).to_sym
     key = foreign_key || "#{n}_id".to_sym
     if key == n
@@ -305,7 +305,7 @@ class Schema
   #
   # DocArticle.load({id: 3}).doc_labels.query.to_sql  # => ["SELECT \"id\" FROM \"doc_labels\" WHERE \"id\" IN (SELECT \"doc_label_id\" FROM \"doc_article_labels\" WHERE \"doc_article_id\" = $1)", [3]]
   # ```
-  def has_many[T <: Model](target: Type[T], *, name: Symbol? = nil, foreign_key: Symbol? = nil, through: Type[Model]? = nil, source: Symbol? = nil) -> Void
+  def has_many[T <: Model](target: Type[T], *, name: Symbol? = nil, foreign_key: Symbol? = nil, through: Type[Model]? = nil, source: Symbol? = nil)
     n = name || Inflector.pluralize(Inflector.underscore(target.name)).to_sym
     if through && foreign_key
       raise ArgumentError.new("#{@model}'s association `#{n}` goes through #{through.as(Type[Model]).name}, whose `belongs_to`s give the keys: no `foreign_key:`")
@@ -321,7 +321,7 @@ class Schema
     @associations = @associations + [Association.new(:has_many, n, target, key, through, source)]
   end
 
-  private def check_association(name: Symbol, target: Type[Model]) -> Void
+  private def check_association(name: Symbol, target: Type[Model])
     if target == Model
       raise ArgumentError.new("#{@model}'s association `#{name}` names Rotor::Model itself: name a model class")
     end
@@ -336,7 +336,7 @@ class Schema
     end
   end
 
-  private def associate(kind: Symbol, name: Symbol, target: Type[Model], key: Symbol) -> Void
+  private def associate(kind: Symbol, name: Symbol, target: Type[Model], key: Symbol)
     @associations = @associations + [Association.new(kind, name, target, key)]
   end
 
@@ -371,7 +371,7 @@ class Schema
   #   Rotor::Schema.drop(repo, [SchemaUser, SchemaPost])
   # end
   # ```
-  def self.create(repo: Repo, models: Array[Type[Model]], *, if_not_exists: Bool = false) -> Void
+  def self.create(repo: Repo, models: Array[Type[Model]], *, if_not_exists: Bool = false)
     ops = Schema.operations(models)
     repo.transaction do |tx|
       skip: Array[String] = []
@@ -401,7 +401,7 @@ class Schema
   # foreign keys to each other do not stop it; without CASCADE, so
   # that one from another table does). With `if_exists: true`, a
   # missing table is no error.
-  def self.drop(repo: Repo, models: Array[Type[Model]], *, if_exists: Bool = false) -> Void
+  def self.drop(repo: Repo, models: Array[Type[Model]], *, if_exists: Bool = false)
     return if models.empty?
     names = models.map { |m| Dialect.table(m.table_name, m.table_info.schema) }
     repo.exec("DROP TABLE #{if_exists ? "IF EXISTS " : ""}#{names.join(", ")}")
@@ -443,7 +443,7 @@ class Schema
   # The methods of [Rotor::Model] that a column's getter would replace.
   RESERVED = [:to_h, :changed, :changed?, :clear_changes, :keep_changes, :loaded, :table_info, :read, :with, :with_values, :checkpoint, :restore, :inspect, :to_s, :preloaded, :with_preloaded, :nest, :fetched?, :decode_document, :check_document, :no_document]
 
-  private def add(name: Symbol, sql: String, type: Type[Object], null: Bool, default: Value?, primary: Bool, redact: Bool = false, element: Type[Object]? = nil, nils: Bool = false, document: Type[Object]? = nil, precision: Int? = nil, scale: Int? = nil) -> Void
+  private def add(name: Symbol, sql: String, type: Type[Object], null: Bool, default: Value?, primary: Bool, redact: Bool = false, element: Type[Object]? = nil, nils: Bool = false, document: Type[Object]? = nil, precision: Int? = nil, scale: Int? = nil)
     if RESERVED.include?(name)
       raise ArgumentError.new("#{@model}'s column `#{name}` would replace the model's own `#{name}`")
     end

@@ -47,7 +47,7 @@ class JoinTest < Test::Case
   W = "\"w0\".\"id\", \"w0\".\"name\", \"w0\".\"age\""
   A = "\"a1\".\"id\", \"a1\".\"writer_id\", \"a1\".\"title\", \"a1\".\"published\""
 
-  def check[T](q: Rotor::Query[T], text: String, params: Array[Object?]) -> Void
+  def check[T](q: Rotor::Query[T], text: String, params: Array[Object?])
     assert_equal([text, params], q.to_sql)
   end
 

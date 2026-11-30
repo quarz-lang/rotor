@@ -33,7 +33,7 @@ class CacheTest < Test::Case
 
   S = "SELECT \"id\", \"label\", \"owner_id\", \"width\", \"open\" FROM \"racks\""
 
-  def check[T](q: Rotor::Query[T], text: String, params: Array[Object?]) -> Void
+  def check[T](q: Rotor::Query[T], text: String, params: Array[Object?])
     assert_equal([text, params], q.to_sql)
   end
 

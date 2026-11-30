@@ -228,7 +228,7 @@ class ModelTest < Test::Case
     assert_equal("User#name cannot be nil", e.message)
   end
 
-  def sql[T](q: Rotor::Query[T], text: String, params: Array[Object?]) -> Void
+  def sql[T](q: Rotor::Query[T], text: String, params: Array[Object?])
     assert_equal([text, params], q.to_sql)
   end
 

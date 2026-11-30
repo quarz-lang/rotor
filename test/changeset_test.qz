@@ -366,7 +366,7 @@ class ChangesetRepoTest < Test::Case
     end
   end
 
-  def with_repo(&: (Rotor::Repo) -> Void) -> Void
+  def with_repo(&: (Rotor::Repo) -> Void)
     c = PG.connect(url)
     begin
       c.exec("TRUNCATE cs_post_tags, cs_posts, cs_tags, cs_users RESTART IDENTITY")

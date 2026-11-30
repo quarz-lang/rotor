@@ -811,7 +811,7 @@ class Query[T]
   private def ops -> ModelOps[T]? = @ops
 
   # (A join of a query of one table's models.)
-  private def joining! -> Void
+  private def joining!
     rows!("join")
     single!("join")
     joinable!("join")
@@ -908,7 +908,7 @@ class Query[T]
   # a count or an exists.)
   # (A lock is of the rows a query gives as they are: not of a count, an
   # exists, a projection, or the rows a statement changes.)
-  private def unlocked!(what: String) -> Void
+  private def unlocked!(what: String)
     if @lock
       raise ArgumentError.new("`#{what}` of a query that locks its rows (`for_update`...): write the lock last, on the rows themselves")
     end
@@ -922,27 +922,27 @@ class Query[T]
     Query[T].new(@sources, @wheres, @orders, @projected, @limit, @offset, @shape, @loader, @preloads, ops, " FOR #{mode}#{wait}")
   end
 
-  private def rows!(what: String) -> Void
+  private def rows!(what: String)
     if @projected || @shape != Shape::Rows
       raise ArgumentError.new("`#{what}` after `select`, `count` or `exists`: write it before")
     end
   end
 
   # (A count or an exists is one row: nothing to window.)
-  private def unshaped!(what: String) -> Void
+  private def unshaped!(what: String)
     if @shape != Shape::Rows
       raise ArgumentError.new("`#{what}` after `count` or `exists`: write it before")
     end
   end
 
   # (A query of one table: what a key, a statement or a preload is of.)
-  private def single!(what: String) -> Void
+  private def single!(what: String)
     raise ArgumentError.new("`#{what}` of a join: it is of one table's query") if @sources.size > 1
   end
 
   # (A join of every row: a limit or an offset is of the joined rows,
   # and a preload of the models alone, so both come after it.)
-  private def joinable!(what: String) -> Void
+  private def joinable!(what: String)
     unlocked!(what)
     if @limit || @offset
       raise ArgumentError.new("`#{what}` of a query with a limit or an offset: write them after it")
@@ -950,7 +950,7 @@ class Query[T]
     raise ArgumentError.new("`#{what}` after `preload`: preload the models of one table's query") unless @preloads.empty?
   end
 
-  private def plain!(what: String) -> Void
+  private def plain!(what: String)
     single!(what)
     unlocked!(what)
     if !@orders.empty? || @limit || @offset || @projected || @shape != Shape::Rows

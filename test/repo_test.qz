@@ -251,7 +251,7 @@ class RepoTest < Test::Case
   end
 
   # A repository over one connection, on empty tables.
-  def with_repo(&: (Rotor::Repo) -> Void) -> Void
+  def with_repo(&: (Rotor::Repo) -> Void)
     c = PG.connect(url)
     begin
       c.exec("TRUNCATE members, notes, authors, volumes, remarks, readings, genres, volume_genres, legacy, documents, arrays, sensors, tallied, keyed RESTART IDENTITY")
@@ -264,7 +264,7 @@ class RepoTest < Test::Case
   # Authors 1 (Ann: volumes 1 "a" and 2 "b"), 2 (Bob: none), 3 (Cy: volume
   # 3 "c"), and volume 4 "d" without an author; remarks of volumes 1 (5, 3)
   # and 3 (4).
-  def library(repo: Rotor::Repo) -> Void
+  def library(repo: Rotor::Repo)
     ["Ann", "Bob", "Cy"].each { |n| repo.insert(Author.new(name: n)) }
     [["a", 1], ["b", 1], ["c", 3]].each { |t| repo.insert(Volume.new(title: t[0].as(String), author_id: t[1].as(Int))) }
     repo.insert(Volume.new(title: "d"))
@@ -1424,7 +1424,7 @@ class RepoTest < Test::Case
 
   # Volumes 1 "a" (genres 2 "y", then 1 "x", the pair 1-1 twice), 2 "b"
   # (none), 3 "c" (genre 1 "x").
-  def shelves(repo: Rotor::Repo) -> Void
+  def shelves(repo: Rotor::Repo)
     library(repo)
     ["x", "y", "z"].each { |n| repo.insert(Genre.new(name: n)) }
     [[1, 2, 0], [1, 1, 1], [1, 1, 2], [3, 1, 0]].each { |p| repo.insert(VolumeGenre.new(volume_id: p[0], genre_id: p[1], position: p[2])) }

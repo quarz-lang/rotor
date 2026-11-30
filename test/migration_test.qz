@@ -408,7 +408,7 @@ class MigratorTest < Test::Case
   end
 
   # A repository over one connection, none of the tests' tables there.
-  def with_repo(&: (Rotor::Repo) -> Void) -> Void
+  def with_repo(&: (Rotor::Repo) -> Void)
     c = PG.connect(url)
     begin
       c.exec("DROP TABLE IF EXISTS #{TABLES}")

@@ -306,7 +306,7 @@ class Repo
   # NULL nor a float's NaN: the rows of one `do_update` that PostgreSQL
   # refuses to update twice in one statement, whatever the column's
   # type (rotor#145). Names the columns, not the values.
-  def self.refuse_same_keys(models: Array[Model], keys: Array[Symbol]) -> Void
+  def self.refuse_same_keys(models: Array[Model], keys: Array[Symbol])
     seen: Hash[Array[Bytes], Bool] = {}
     models.each do |m|
       sent = Repo.sent_key(m, keys)
@@ -457,7 +457,7 @@ class Repo
   # Makes the `has_many ..., through:` association `name` of the saved
   # `owner` exactly `targets`: the join rows pairing it with others
   # deleted, the missing ones inserted.
-  def replace_through(owner: Model, name: Symbol, targets: Array[Model]) -> Void
+  def replace_through(owner: Model, name: Symbol, targets: Array[Model])
     info = owner.table_info
     a = info.associations.find { |x| x.name == name } || raise SchemaError.new("#{owner.class.name} has no association `#{name}`")
     k = Through.keys(owner.class, a)
