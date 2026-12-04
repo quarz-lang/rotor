@@ -381,7 +381,9 @@ Rotor::Statement.insert(u).on_conflict(:email).do_update { |old, new| {name: new
   `&&`, `||`, `!`; `nil?`; `if`/`?:` (`CASE WHEN`); `include?` or
   `cover?` of a range written in the block, and `between?` (`x >= a
   AND x <= b`, `< b` for `a...b`, one comparison for a bound left out:
-  `(18..65).include?(age)`, `age.between?(18, 65)`); `include?` on a
+  `(18..65).include?(age)`, `age.between?(18, 65)`; a range's bound is
+  typed without `nil`, so a nullable column is no bound: write the two
+  comparisons, `level >= lo && level <= cap`); `include?` on a
   captured array or a literal one of literals (`= ANY($1)`, the array
   one parameter whatever its length; an array literal with other
   expressions is an `IN` list); [String#start_with?],

@@ -163,7 +163,9 @@ class QueryTest < Test::Case
     check(Person.where { (1..9).cover?(age) }, "#{COLS} WHERE \"age\" >= 1 AND \"age\" <= 9", [])
     check(Person.where { (1..9).cover?(age) && admin }, "#{COLS} WHERE \"age\" >= 1 AND \"age\" <= 9 AND \"admin\"", [])
     check(Person.where { !(1..9).cover?(age) }, "#{COLS} WHERE NOT (\"age\" >= 1 AND \"age\" <= 9)", [])
-    check(Gauge.where { (lo..cap).include?(level) }, "#{GS} WHERE \"level\" >= $1 AND \"level\" <= \"cap\"", [3])
+    # (A nullable column is no range bound, quarz#1418: the two comparisons
+    # are written out.)
+    check(Gauge.where { level >= lo && level <= cap }, "#{GS} WHERE \"level\" >= $1 AND \"level\" <= \"cap\"", [3])
     check(Person.where { (1..9).include?(lo) && admin }, "#{COLS} WHERE $1::bigint >= 1 AND $2::bigint <= 9 AND \"admin\"", [3, 3])
     check(Person.where { (1..9).include?(age + 1) }, "#{COLS} WHERE \"age\" + 1 >= 1 AND \"age\" + 1 <= 9", [])
     check(Person.where { (5..1).include?(age) }, "#{COLS} WHERE \"age\" >= 5 AND \"age\" <= 1", [])
