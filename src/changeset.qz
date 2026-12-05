@@ -630,7 +630,7 @@ end
 
 # What saving a changeset gave: the model as saved, or the changeset
 # with its errors (validation errors, or a declared constraint's).
-enum Outcome[M]
+enum Outcome[M <: Model]
   variant Ok(value: M)
   variant Invalid(changeset: Changeset[M])
 
