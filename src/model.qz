@@ -103,7 +103,7 @@ class Model
     @loaded = nil
     @assocs = {}
     @handed = {}
-    @attrs = Model.defaults(table_info)
+    @attrs = Model.defaults(self.class.as(Type[Model]).table_info)
   end
 
   # :nodoc:
