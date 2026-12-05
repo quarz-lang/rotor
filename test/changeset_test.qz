@@ -376,7 +376,7 @@ class ChangesetRepoTest < Test::Case
     end
   end
 
-  def ok[M](outcome: Rotor::Outcome[M]) -> M
+  def ok[M <: Rotor::Model](outcome: Rotor::Outcome[M]) -> M
     case outcome
     in Rotor::Outcome::Ok(v) then v
     in Rotor::Outcome::Invalid(cs) then flunk("invalid: #{cs.summary}")
