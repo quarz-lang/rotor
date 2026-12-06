@@ -156,21 +156,7 @@ class Schema
     # initializer every generated `initialize` runs, quarz-lang/quarz#890.
     # A row of another shape raises there, naming the table, the column
     # and where; a column not loaded, or NULL, holds nil.)
-    kept = cls.def_field(:"__rotor_doc_#{name}", type, nil, nullable: true) do
-      case raw_document(n)
-      in JSON::Value => d
-        # (The value the model this one was made from decoded from this
-        # very document, handed over (`Checkpoint#docs`, rotor#116): a
-        # copy of an unchanged document decodes nothing.)
-        reused = (h = handed(n, d)) ? type.cast?(h) : nil
-        reused || begin
-          JSON.decode[T](d)
-        rescue JSON::DecodeError => e
-          raise JSON::DecodeError.new("#{table_info.name}.#{n}: #{e.message}")
-        end
-      else nil
-      end
-    end
+    kept = Model.document_field(cls, :"__rotor_doc_#{name}", n, type)
     prevp = @pairs || raise ArgumentError.new("#{@model}'s document column `#{name}` is declared outside a model's `table`")
     cls.doc ":nodoc:"
     @pairs = cls.def_method(:"__rotor_documents_#{name}") do -> Hash[Symbol, [Value?, Shareable]]

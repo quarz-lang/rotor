@@ -685,6 +685,36 @@ class Model
     first ? target.rebuild(first) : nil
   end
 
+  # :nodoc:
+  # The field document column `n` keeps (`Schema#document`): its value
+  # decoded once, when the model is made, by an initializer every
+  # generated `initialize` runs (quarz-lang/quarz#890). Written here, in
+  # the model's class, so that it reads the model's fields: it calls
+  # nothing on the model, as a field's initializer may not
+  # (quarz-lang/quarz#1550). A row of another shape raises there, naming
+  # the table, the column and where; a column not loaded, or NULL, holds
+  # nil.
+  static def self.document_field[T](cls: Meta::ClassDef[Model], field: Symbol, n: Symbol, type: Type[T]) -> Meta::FieldRef[Model, T?]
+    cls.def_field(field, type, nil, nullable: true) do
+      case @attrs[n]?
+      in JSON::Value => d
+        # (The value the model this one was made from decoded from this
+        # very document, handed over (`Checkpoint#docs`, rotor#116): a
+        # copy of an unchanged document decodes nothing.)
+        pair = @handed[n]?
+        raw = pair ? pair[0] : nil
+        h = pair && raw.is_a?(JSON::Value) && raw.as(JSON::Value).equal?(d) ? pair[1] : nil
+        reused = h ? type.cast?(h) : nil
+        reused || begin
+          JSON.decode[T](d)
+        rescue JSON::DecodeError => e
+          raise JSON::DecodeError.new("#{self.class.as(Type[Model]).table_info.name}.#{n}: #{e.message}")
+        end
+      else nil
+      end
+    end
+  end
+
   # The getter of column `c`, typed by its type.
   private static def self.accessors(c: Column)
     n = c.name
