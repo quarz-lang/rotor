@@ -52,7 +52,7 @@ class Guards
     @list << g
   end
 
-  def list -> Array[Guard] = @list.to_a
+  def list -> Array[Guard] = @list.drain
 end
 
 # The values of [Bind]s, from a block's captures.

@@ -122,7 +122,7 @@ module Preloads
   # The groups as a hash of arrays, handed over without copying.
   private def self.finish[T](groups: Hash::Builder[Value, Array::Builder[T]]) -> Hash[Value, Array[T]]
     Hash.build do |out|
-      groups.each { |k, b| out[k] = b.to_a }
+      groups.each { |k, b| out[k] = b.drain }
     end
   end
 
