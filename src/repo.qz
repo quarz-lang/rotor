@@ -55,7 +55,7 @@ class Repo
   # Runs a query: its rows.
   def run[T](query: Query[T]) -> Array[T]
     sql, params = query.to_sql
-    query.preloaded(query.load_rows(@adapter.query(sql, params).rows), self)
+    query.fetch(@adapter.query(sql, params).rows, self)
   end
 
   # The query's rows: `run(query)`.

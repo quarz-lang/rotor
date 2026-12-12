@@ -43,10 +43,12 @@ data Fetched = (values: Hash[Symbol, Object?], all: Bool)
 # gave, row by row.
 type Loader[T] = shareable (Array[Array[Fetched]]) -> Array[T]
 
-# What a query of models does with them for a preload
-# ([Rotor::Query#preload]): a row as a model, and a row with the
-# associations preloaded for it.
-data ModelOps[T] = (as_model: shareable (T) -> Model, attach: shareable (T, Hash[Symbol, Array[Model]]) -> T)
+# How a query of models fetches its rows with a preload
+# ([Rotor::Query#preload]): the models of the rows' values, with the
+# preloads done through the repository. Built where the model's class is
+# known ([Rotor::Model.query]), so that `T` is only made, never taken: a
+# query is covariant in it.
+type Fetcher[T] = shareable (Array[Array[Fetched]], Repo, Array[Preload]) -> Array[T]
 
 # :nodoc:
 # What a query is as a subquery, whatever its rows' type (`Rotor::Query`
@@ -89,7 +91,7 @@ end
 # a value a task's block captures or a channel carries. Its blocks'
 # translations are kept for the process ([Rotor::Cache]), so building a
 # query again where it was built before costs no translation.
-class Query[T]
+class Query[out T]
   include Shareable
   include Subquery
   # What a query gives: its rows, their number, or whether there is one.
@@ -109,8 +111,8 @@ class Query[T]
   # The associations to preload for its rows, and how (a query of
   # models: nil after `select`).
   @preloads: Array[Preload]
-  # How its rows are models, for a preload (nil after `select`).
-  @ops: ModelOps[T]?
+  # How its rows are fetched with a preload (nil after `select`).
+  @fetcher: Fetcher[T]?
   # Its locking clause (` FOR UPDATE SKIP LOCKED`), or nil.
   @lock: String?
   # The column a `select` of one column as it is (`select { id }`)
@@ -118,7 +120,7 @@ class Query[T]
   @single: Column?
 
   # (Made by [Rotor::Model.query] and the methods of this class.)
-  def initialize(@sources: Array[Source], @wheres: Array[Sql], @orders: Array[[Sql, Bool]], @projected: Bool, @limit: Int?, @offset: Int?, @shape: Shape, @loader: Loader[T], @preloads: Array[Preload] = [], @ops: ModelOps[T]? = nil, @lock: String? = nil, @single: Column? = nil)
+  def initialize(@sources: Array[Source], @wheres: Array[Sql], @orders: Array[[Sql, Bool]], @projected: Bool, @limit: Int?, @offset: Int?, @shape: Shape, @loader: Loader[T], @preloads: Array[Preload] = [], @fetcher: Fetcher[T]? = nil, @lock: String? = nil, @single: Column? = nil)
   end
 
   # The table (the first, in a join).
@@ -243,15 +245,29 @@ class Query[T]
   def load_row(values: Array[Fetched]) -> T = @loader.call([values])[0]
 
   # The `T`s of the rows a database gave for [to_sql].
-  def load_rows(rows: Array[Row]) -> Array[T]
+  def load_rows(rows: Array[Row]) -> Array[T] = @loader.call(values_of(rows))
+
+  # The `T`s of the rows a database gave for [to_sql], with the preloads
+  # done through `repo` ([preload]): what [Rotor::Repo#all] gives.
+  def fetch(rows: Array[Row], repo: Repo) -> Array[T]
+    values = values_of(rows)
+    if (f = @fetcher) && !@preloads.empty?
+      f.call(values, repo, @preloads)
+    else
+      @loader.call(values)
+    end
+  end
+
+  # The values of each table of each row a database gave.
+  private def values_of(rows: Array[Row]) -> Array[Array[Fetched]]
     case @shape
     in Shape::Count
-      @loader.call(rows.map { |r| [Fetched.new({value: r.int(0)}, true)] })
+      rows.map { |r| [Fetched.new({value: r.int(0)}, true)] }
     in Shape::Exists
-      @loader.call(rows.map { |r| [Fetched.new({value: r.bool(0)}, true)] })
+      rows.map { |r| [Fetched.new({value: r.bool(0)}, true)] }
     in Shape::Rows
       lists = @sources.map { |s| s.fetch || s.table.columns }
-      @loader.call(rows.map do |r|
+      rows.map do |r|
         at = 0
         lists.each_with_index.map do |cols, i|
           values: Hash[Symbol, Object?] = {}
@@ -261,7 +277,7 @@ class Query[T]
           end
           Fetched.new(values, @sources[i].fetch.nil?)
         end
-      end)
+      end
     end
   end
 
@@ -356,7 +372,7 @@ class Query[T]
   #
   # Called outside a query's block, it raises [ArgumentError]: a query
   # is not a collection (run it: [Rotor::Repo#all]).
-  def include?(x: T) -> Bool
+  def include?[U >: T](x: U) -> Bool
     raise ArgumentError.new("`include?` of a query outside a query's block: a query is not a collection; run it (`repo.all(query)`), or test a column against it in a block (`where { q.include?(col) }`)")
   end
 
@@ -462,19 +478,11 @@ class Query[T]
   # { posts })`): Ecto's `preload:`.
   def preload(&spec: Quoted[shareable T.() -> Object] using Compare) -> Query[T]
     rows!("preload")
-    ops || raise ArgumentError.new("`preload` of a query that does not give models")
+    @fetcher || raise ArgumentError.new("`preload` of a query that does not give models")
     added = Cache.fetch(Cache::PRELOADS, Cache.key(spec.site, @sources), Array[Object].new) do
       [Preloads.parse(table, @sources[0].model.name, spec.expr, spec.file), Array[Guard].new]
     end
-    Query[T].new(@sources, @wheres, @orders, @projected, @limit, @offset, @shape, @loader, Preloads.merge(@preloads + added), ops, @lock)
-  end
-
-  # The rows `repo` loaded with the preloads done ([preload]).
-  def preloaded(rows: Array[T], repo: Repo) -> Array[T]
-    ops = self.ops
-    return rows if @preloads.empty? || ops.nil?
-    found = Preloads.run(repo, rows.map { |r| ops.as_model.call(r) }, table, @preloads)
-    rows.each_with_index.map { |r, i| ops.attach.call(r, found[i]) }
+    Query[T].new(@sources, @wheres, @orders, @projected, @limit, @offset, @shape, @loader, Preloads.merge(@preloads + added), @fetcher, @lock)
   end
 
   # The first row: `limit(1)`.
@@ -806,10 +814,6 @@ class Query[T]
                       })
   end
 
-  # What the query does with its models for a preload, if it gives
-  # models.
-  private def ops -> ModelOps[T]? = @ops
-
   # (A join of a query of one table's models.)
   private def joining!
     rows!("join")
@@ -818,7 +822,7 @@ class Query[T]
   end
 
   private def copy(*, wheres: Array[Sql] = @wheres, orders: Array[[Sql, Bool]] = @orders, limit: Int? = @limit, offset: Int? = @offset) -> Query[T]
-    Query[T].new(@sources, wheres, orders, @projected, limit, offset, @shape, @loader, @preloads, ops, @lock, @single)
+    Query[T].new(@sources, wheres, orders, @projected, limit, offset, @shape, @loader, @preloads, @fetcher, @lock, @single)
   end
 
   private def translator(expr: Meta::Expr, captures: Array[Object], file: String) -> [Translator, Meta::Expr]
@@ -919,7 +923,7 @@ class Query[T]
     raise ArgumentError.new("`#{what}` with both `skip_locked` and `nowait`: one or the other") if skip_locked && nowait
     raise ArgumentError.new("`#{what}` of a query that already locks its rows") if @lock
     wait = skip_locked ? " SKIP LOCKED" : (nowait ? " NOWAIT" : "")
-    Query[T].new(@sources, @wheres, @orders, @projected, @limit, @offset, @shape, @loader, @preloads, ops, " FOR #{mode}#{wait}")
+    Query[T].new(@sources, @wheres, @orders, @projected, @limit, @offset, @shape, @loader, @preloads, @fetcher, " FOR #{mode}#{wait}")
   end
 
   private def rows!(what: String)
