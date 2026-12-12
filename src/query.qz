@@ -111,7 +111,9 @@ class Query[out T]
   # The associations to preload for its rows, and how (a query of
   # models: nil after `select`).
   @preloads: Array[Preload]
-  # How its rows are fetched with a preload (nil after `select`).
+  # How its rows are fetched with a preload: a query of one model's
+  # rows only (nil after `select`, `map`, `flat_map`, a join, `count`
+  # and `exists`).
   @fetcher: Fetcher[T]?
   # Its locking clause (` FOR UPDATE SKIP LOCKED`), or nil.
   @lock: String?
