@@ -329,7 +329,7 @@ end
 # changed as models of the columns returned. [Rotor::Query#update],
 # [Rotor::Query#delete], [Rotor::Statement.update],
 # [Rotor::Statement.delete] and [Rotor::Statement.insert] make one.
-class Changes[T] < Statement
+class Changes[out T] < Statement
   @rows: Loader[T]
 
   # (Made by the methods that make statements of a model's rows.)

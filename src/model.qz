@@ -261,9 +261,15 @@ class Model
 
   # Every row, as a query ([Rotor::Query]), to refine.
   def self.query -> Query[Self]
-    Query[Self].new([Source.new(table_info, self, [], nil)], [], [], false, nil, nil, Query::Shape::Rows,
-                    ->(rows: Array[Array[Fetched]]) { rows.map { |r| r[0].all ? load(r[0].values) : load_partial(r[0].values) } }, [],
-                    ModelOps[Self].new(->(m: Self) { m.as(Model) }, ->(m: Self, found: Hash[Symbol, Array[Model]]) { m.with_preloaded(found) }))
+    info = table_info
+    loader: Loader[Self] = ->(rows: Array[Array[Fetched]]) { rows.map { |r| r[0].all ? load(r[0].values) : load_partial(r[0].values) } }
+    # (With a preload: the models, then what they preload, attached.)
+    fetcher: Fetcher[Self] = ->(rows: Array[Array[Fetched]], repo: Repo, preloads: Array[Preload]) do
+      models = loader.call(rows)
+      found = Preloads.run(repo, models.map { |m| m.as(Model) }, info, preloads)
+      models.each_with_index.map { |m, i| m.with_preloaded(found[i]) }
+    end
+    Query[Self].new([Source.new(info, self, [], nil)], [], [], false, nil, nil, Query::Shape::Rows, loader, [], fetcher)
   end
 
   # `query.preload`: every row, with the associations the block names
